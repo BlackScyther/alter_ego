@@ -2,7 +2,7 @@
 
 Track open issues, workarounds, and deferred work. Move items to **Fixed** when resolved.
 
-**Last updated:** 2026-11-10 (B-050 Athletics armor check)
+**Last updated:** 2026-11-23 (B-051 sample compendium on the live editor)
 
 ## Open
 
@@ -22,6 +22,7 @@ Track open issues, workarounds, and deferred work. Move items to **Fixed** when 
 
 | ID | Fixed | Summary |
 |----|-------|---------|
+| B-051 | 2026-11-23 | The live character generator stayed on sample data, so an existing character such as El Tonnaz Marines showed ability choices but no race description, class features, bonuses, height, or weight. The Class box looked empty even though Warlord was still saved. The database file was present (`/api/health` reported sqlite, and a full download started with `SQLite format 3`). Detection asked for the first 16 bytes. The proxy answered that range with `content-encoding: zstd`, and the browser decoded those 16 bytes to an empty buffer, so the editor used the sample catalog (Fighter, Cleric, Wizard, and one theme). Detection now treats an octet-stream HEAD, or a compressed range with an empty body, as the database. Files: `src/data/sqlite-probe.js`, `src/data/compendium.js`. |
 | B-050 | 2026-11-10 | Athletics ignored the armor check penalty, so chainmail showed a dash in that row and the total left out the −1. Acrobatics, Endurance, Stealth, and Thievery already included it. Athletics now uses the same penalty. Files: `src/formulas.js`. |
 | B-049 | 2026-11-10 | The printable sheet left Fortitude and Reflex ability at 0, so Strength +5 and Intelligence +3 were missing from those totals. The editor already showed them. The sheet now uses the higher ability modifier, and heavy armor still leaves AC ability at 0. A light shield's +1 and a heavy shield's +2 also add to Reflex. Files: `src/character/sheet-bridge.js`, `src/character/equipment-stats.js`. |
 | B-048 | 2026-11-10 | Chainmail's speed penalty of −1 was skipped when the class was proficient with chainmail, so a warlord in chainmail kept speed 6. The printed speed penalty now always goes in Speed — Armor. Proficiency does not remove it. Files: `src/character/equipment-sheet-sync.js`. |

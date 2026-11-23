@@ -411,7 +411,8 @@ One-line role for each tracked file. Update this table when the tree changes.
 
 | File | Role |
 |------|------|
-| `compendium.js` | `CompendiumProvider`: stub/SQLite + merged homebrew via `/api/homebrew`; normalized-first read methods (`usesNormalized`, `getRaceSubraceMap`, `getNormalizedClass`, `listNormalizedPowers`, `listItemPowers`, `getNormalizedItemStats`, `getNormalizedRaceTraits`, `getPowerAbilityOptions`, `getPowerDamageOptions`, `getSourceBookDates`, `listAlchemicalItems`) with parse fallback; power filtering uses the normalized `power` table when present. `listItemPowers` returns null when `item_power` is absent |
+| `sqlite-probe.js` | Decides whether `/data/alter_ego.db` is the real database. A HEAD or a compressed Range response can have an empty body; an octet-stream response still counts. An HTML page does not |
+| `compendium.js` | `CompendiumProvider`: stub/SQLite + merged homebrew via `/api/homebrew`; normalized-first read methods (`usesNormalized`, `getRaceSubraceMap`, `getNormalizedClass`, `listNormalizedPowers`, `listItemPowers`, `getNormalizedItemStats`, `getNormalizedRaceTraits`, `getPowerAbilityOptions`, `getPowerDamageOptions`, `getSourceBookDates`, `listAlchemicalItems`) with parse fallback; power filtering uses the normalized `power` table when present. `listItemPowers` returns null when `item_power` is absent. SQLite detection uses `sqlite-probe.js` so a zstd-compressed Range check does not leave the editor on sample data |
 
 ## `src/party/`
 

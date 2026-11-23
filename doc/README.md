@@ -43,4 +43,4 @@ Also update the root **[PROMPT.md](../PROMPT.md)** when project goals, workflows
 
 Set **Last agent sync** below when you finish a doc pass.
 
-**Last agent sync:** 2026-11-10 — Athletics takes the armor check penalty, the same as Acrobatics, Endurance, Stealth, and Thievery.
+**Last agent sync:** 2026-11-23 — The character generator treats a compressed database probe as the real compendium, so the live editor does not stay on sample data.
