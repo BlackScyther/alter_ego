@@ -43,6 +43,7 @@ Runs tests across `tests/*.test.mjs`. Spawns a temporary campaign API (isolated 
 | `tests/feat-prerequisite.test.mjs` | Feat prerequisites; feats above the character's level are hidden; the class checkbox keeps only feats that name that class |
 | `tests/tutor-bonus-table.test.mjs` | Tutor bonus table rendering; ability score increases and point-buy bases apply only after confirm |
 | `tests/compendium-entry-url.test.mjs` | Compendium entry URL building/parsing |
+| `tests/sqlite-probe.test.mjs` | Database probe: empty octet-stream HEAD or Range still counts; HTML and a non-sqlite body do not |
 | `tests/background-parse.test.mjs` | Background iws.mx HTML parsing, skill +2/+1 picker preview, Cult Survivor fixture |
 | `tests/theme-parse.test.mjs` | Theme level 1/5/10 features, Dark Sun feature heading, level-gated skill bonuses, conditional sentence skipped, starting-power source match, picker row benefit. Alchemist feat and formula slots by level, Callidyrr Dragoon feat and skills, Werebear save line (power-body text ignored, racial save kept), Sorcere Adept feat or two ritual slots, theme ability score, preview ↗ link |
 | `tests/theme-prerequisite.test.mjs` | Theme eligibility (race, fey origin, class, alignment, Diplomacy, spellbook), setting groups, warning that keeps the selection |
