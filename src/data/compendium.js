@@ -170,9 +170,6 @@ export class CompendiumProvider {
         const buf = await res.arrayBuffer();
         this._db = new SQL.Database(new Uint8Array(buf));
         this.mode = 'sqlite';
-        // #region agent log
-        fetch('http://127.0.0.1:7902/ingest/445e09db-e0b6-47e2-85c8-0a8fa6af02b9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'6ae64e'},body:JSON.stringify({sessionId:'6ae64e',runId:'post-fix',hypothesisId:'A',location:'compendium.js:_init',message:'compendium mode',data:{mode:this.mode},timestamp:Date.now()})}).catch(()=>{});
-        // #endregion
         return;
       } catch (err) {
         console.warn('[compendium] Failed to load SQLite DB, using stub:', err);
@@ -184,9 +181,6 @@ export class CompendiumProvider {
     } else {
       this.mode = 'unavailable';
     }
-    // #region agent log
-    fetch('http://127.0.0.1:7902/ingest/445e09db-e0b6-47e2-85c8-0a8fa6af02b9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'6ae64e'},body:JSON.stringify({sessionId:'6ae64e',runId:'post-fix',hypothesisId:'A',location:'compendium.js:_init',message:'compendium mode',data:{mode:this.mode},timestamp:Date.now()})}).catch(()=>{});
-    // #endregion
   }
 
   _usesStubData() {
@@ -206,27 +200,17 @@ export class CompendiumProvider {
         contentType: headType,
         body: new Uint8Array()
       });
-      // #region agent log
-      fetch('http://127.0.0.1:7902/ingest/445e09db-e0b6-47e2-85c8-0a8fa6af02b9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'6ae64e'},body:JSON.stringify({sessionId:'6ae64e',runId:'post-fix',hypothesisId:'A',location:'compendium.js:_detectSqliteDb',message:'sqlite head probe',data:{status:head.status,contentType:headType,encoding:head.headers.get('content-encoding'),headHit},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
       if (headHit) return true;
 
       const res = await fetch(this.dbPath, { headers: { Range: 'bytes=0-15' } });
       const rangeType = res.headers.get('content-type') ?? '';
       const buf = new Uint8Array(await res.arrayBuffer());
-      const rangeHit = sqliteProbeIndicatesDb({
+      return sqliteProbeIndicatesDb({
         status: res.status,
         contentType: rangeType,
         body: buf
       });
-      // #region agent log
-      fetch('http://127.0.0.1:7902/ingest/445e09db-e0b6-47e2-85c8-0a8fa6af02b9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'6ae64e'},body:JSON.stringify({sessionId:'6ae64e',runId:'post-fix',hypothesisId:'A',location:'compendium.js:_detectSqliteDb',message:'sqlite range probe',data:{status:res.status,contentType:rangeType,encoding:res.headers.get('content-encoding'),bodyLength:buf.byteLength,rangeHit},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
-      return rangeHit;
-    } catch (err) {
-      // #region agent log
-      fetch('http://127.0.0.1:7902/ingest/445e09db-e0b6-47e2-85c8-0a8fa6af02b9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'6ae64e'},body:JSON.stringify({sessionId:'6ae64e',runId:'post-fix',hypothesisId:'A',location:'compendium.js:_detectSqliteDb',message:'sqlite probe failed',data:{error:String(err?.message ?? err)},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
+    } catch {
       return false;
     }
   }
