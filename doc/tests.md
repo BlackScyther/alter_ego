@@ -1,6 +1,54 @@
 # Tests
 
-**Last updated:** 2026-11-02
+**Last updated:** 2026-12-14
+
+## Second reference character (old builder PDF)
+
+Source: `D:\Downloads\4echar_2ndref.pdf` (three image pages). This character is a test reference. It does not replace El Tonnaz Marines. It was **not saved** on the live campaign. This browser's editor has El Tonnaz Marines only as a local character (`campaignId` null). The GM page lists no campaigns, and the player session is absent. The API saves a character only with the player token. No second campaign was created.
+
+The generator fixes for Human (Heroic Effort, bonus skill, defense Misc) and for a class "X or Y" trained skill need a Coolify deploy of `main` before the live wizard can store them. After that deploy, open the existing campaign as a player, then create the character below. `/api/health` should report `"compendium":"sqlite"`.
+
+### What the sheet supports
+
+Level 4 Human ranger, two melee weapons. Point-buy before race and level bonuses, 22 points: Strength 18, Constitution 13, Dexterity 10, Intelligence 8, Wisdom 13, Charisma 10. Human +2 Strength. Level 4 increases +1 Strength and +1 Wisdom. Final scores 21, 13, 10, 8, 14, 10.
+
+Trained skills: Acrobatics, Athletics, Dungeoneering, Endurance, Perception, Stealth. That is the ranger or-choice (Dungeoneering, not Nature), four more class skills, and the human bonus skill.
+
+Hit points 53, bloodied 26, surge value 13, surges 7. Speed 5 (base 6, armor −1). Initiative 2. Armor Class 18.
+
+### Selectable after the generator fix
+
+| Sheet line | Compendium | Where it goes |
+|------------|------------|----------------|
+| Human, +2 Strength | race7 | Race and ability choice |
+| Heroic Effort | power13213 | Human power choice, not a class slot |
+| Ranger, two melee weapons | class5 | Class. Hunter's Quarry is a class feature in the ranger text, not a power slot |
+| Iron Wolf Warrior, Iron Wolf Charge | theme885, power14312 | Theme. The starting feature says you gain that power |
+| Twin Strike | power87, PHB | Level 1 at-will |
+| Shield of Blades | power7390, PHH:S2 | Level 1 at-will |
+| Off-Hand Strike | power2595, Martial Power | Level 1 encounter |
+| Jaws of the Wolf | power851, PHB | Level 1 daily. The daily banner on the PDF is this card |
+| Begin the Hunt | power10605, Martial Power 2 | Level 2 utility. Daily Utility is a utility slot |
+| Chainmail | armor4 | Inferred from armor +6, check −1, speed −1. The ranger text does not include chainmail proficiency. Do not add Armor Proficiency: Chainmail |
+| Magic bastard sword +1 | weapon3621 | Main weapon. The +1 is the magic bonus, not a separate item |
+
+Name to use when the campaign is open: two ASCII Spanish words, no accents and no ñ, chosen at that moment. Player name: Reference.
+
+### Present, but the generator cannot store it
+
+| Sheet line | Why it stays off the character |
+|------------|--------------------------------|
+| Wolf's Rend (power14314) | Printed on Iron Wolf Warrior. It is not a ranger power, and the theme does not say "you gain" that power. The level 3 ranger encounter slot stays empty. See B-053 |
+| Human bonus feat | The race grants it. No feat slot exists for it, and the PDF names no feat. See B-052 |
+| Fortitude feat column +2 | Fortitude is 21. After half level, Strength, ranger +1, and the human +1, two points remain in the feat column. The Feats section is blank. Those two points stay off the character. Expected Fortitude after the human bonus is 19 |
+
+### Not on the sheet
+
+Do not invent these: character name, gender, age, height, weight, alignment, deity, company, gold, languages (including the extra human language), background, the written class-feature list, every feat name, the off-hand weapon's name, and armor or neck item names beyond the inferred chainmail. The +1 on Fortitude, Reflex, and Will Misc is the human racial bonus, not an Amulet of Protection. The Amulet of Protection would be an enhancement column, and those columns are empty.
+
+### Expected sheet after the deploy, without the unknown +2
+
+Fortitude 19 (10 + half level 2 + Strength 5 + ranger 1 + human 1). Reflex 14. Will 15. Armor Class 18 if chainmail's +6 is applied. The PDF Fortitude of 21 is two higher because of the unnamed feat bonus.
 
 ## Automation status
 

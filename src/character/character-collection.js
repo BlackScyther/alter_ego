@@ -2,7 +2,7 @@
  * Unified character collection: powers, feats, rituals for panel + sheet notes.
  */
 
-import { getPowerSlotsForLevel } from './power-selections.js';
+import { getCharacterPowerSlots } from './power-selections.js';
 import { getFeatSlotsForLevel } from './feat-selections.js';
 import {
   getRitualSlotsForLevel,
@@ -179,7 +179,7 @@ export async function collectPowerItems(character, compendium, opts = {}) {
     });
   }
 
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   const selections = character.selections?.powerSelections ?? {};
   for (const slot of slots) {
     const pid = selections[slot.id];

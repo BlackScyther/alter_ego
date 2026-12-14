@@ -18,12 +18,13 @@ import {
   parseBuildSuggestedPowerNames,
   parseBuildSuggestedFeatNames,
   getSuggestedTrainedSkillsForBuild,
-  grantedFeaturesForPreview
+  grantedFeaturesForPreview,
+  formatSkillLabel
 } from './class-parse.js';
 import { detectClassEffectsForCharacter, applyClassEffects, formatClassEffectNotes } from './class-effects.js';
 import { clearGrantGroup, writeGrantGroup } from './grant-slots.js';
 import { RITUAL_CASTER_FEAT_ID } from './ritual-selections.js';
-import { ensurePowerSelectionsShape, syncPowerIdsFromSelections, getPowerSlotsForLevel } from './power-selections.js';
+import { ensurePowerSelectionsShape, syncPowerIdsFromSelections, getPowerSlotsForLevel, getCharacterPowerSlots } from './power-selections.js';
 import {
   ensureFeatSelectionsShape,
   syncFeatIdsFromSelections,
@@ -690,7 +691,7 @@ export function applyRecommendedClassPowers(character, classEntry, opts = {}) {
   const { seeds } = opts.seeds
     ? { seeds: opts.seeds }
     : getRecommendedPowerSeeds(character, classEntry);
-  const validSlots = new Set(getPowerSlotsForLevel(character.identity?.level ?? 1).map((s) => s.id));
+  const validSlots = new Set(getCharacterPowerSlots(character).map((s) => s.id));
   const map = character.selections.powerSelections ?? {};
 
   for (const [slotId, powerId] of Object.entries(seeds)) {
@@ -871,6 +872,24 @@ export function setClassBuildChoice(character, decisionId, optionId, classEntry)
 }
 
 /**
+ * How many class-skill checkboxes the character must fill.
+ * An "X or Y" line counts as one skill. A human bonus skill adds one more.
+ * @param {{ chooseCount?: number, orSkills?: string[] }} ts
+ * @param {object} character
+ */
+function trainedChoiceTarget(ts, character) {
+  const orBonus = ts.orSkills?.length ? 1 : 0;
+  const raceBonus = Number(character?.selections?.raceExtraTrainedSkills) || 0;
+  return (ts.chooseCount || 0) + orBonus + raceBonus;
+}
+
+function orChoiceSatisfied(ts, picked) {
+  const orSkills = ts.orSkills ?? [];
+  if (!orSkills.length) return true;
+  return picked.some((id) => orSkills.includes(id));
+}
+
+/**
  * Checkbox enablement for class trained-skill picks in the skills table.
  * Pool skills are editable while slots remain or when already selected (switching).
  *
@@ -895,14 +914,15 @@ export function getClassTrainedSkillCheckboxState(character, classEntry, skillId
     return { editable: false };
   }
 
-  if (ts.kind !== 'choice' || ts.chooseCount <= 0) {
+  if (ts.kind !== 'choice' || trainedChoiceTarget(ts, character) <= 0) {
     return { editable: false };
   }
 
-  const pool = ts.classSkills.length ? ts.classSkills : ts.fixedSkills;
+  const pool = ts.classSkills.length ? ts.classSkills : [...ts.fixedSkills, ...(ts.orSkills ?? [])];
   const fixed = new Set(ts.fixedSkills);
   const picked = character.selections?.classTrainedSkillChoices ?? [];
-  const gap = ts.chooseCount - picked.length;
+  const gap = trainedChoiceTarget(ts, character) - picked.length;
+  const orMissing = !orChoiceSatisfied(ts, picked);
 
   if (fixed.has(id)) {
     return { editable: false, title: 'Fixed class trained skill.' };
@@ -920,16 +940,18 @@ export function getClassTrainedSkillCheckboxState(character, classEntry, skillId
     return { editable: true };
   }
 
-  if (gap > 0) {
+  if (gap > 0 || (orMissing && (ts.orSkills ?? []).includes(id))) {
     return {
       editable: true,
-      title: `${gap} class skill${gap === 1 ? '' : 's'} remaining.`
+      title: orMissing
+        ? `Choose ${formatSkillLabel((ts.orSkills ?? [])[0])} or ${formatSkillLabel((ts.orSkills ?? [])[1] ?? '')}. ${Math.max(gap, 0)} class skill${gap === 1 ? '' : 's'} remaining.`
+        : `${gap} class skill${gap === 1 ? '' : 's'} remaining.`
     };
   }
 
   return {
     editable: false,
-    title: `All ${ts.chooseCount} class skills chosen. Deselect one to switch.`
+    title: `All ${trainedChoiceTarget(ts, character)} class skills chosen. Deselect one to switch.`
   };
 }
 
@@ -944,14 +966,16 @@ export function toggleClassTrainedSkill(character, skillId, classEntry) {
   const ts = parsed.trainedSkills;
   if (ts.kind !== 'choice') return character;
 
-  const pool = ts.classSkills.length ? ts.classSkills : ts.fixedSkills;
+  const pool = ts.classSkills.length ? ts.classSkills : [...ts.fixedSkills, ...(ts.orSkills ?? [])];
   if (!pool.includes(skillId)) return character;
 
   let choices = [...(character.selections.classTrainedSkillChoices ?? [])];
   const idx = choices.indexOf(skillId);
+  const target = trainedChoiceTarget(ts, character);
+  const addingRequiredOr = (ts.orSkills ?? []).includes(skillId) && !orChoiceSatisfied(ts, choices);
   if (idx >= 0) {
     choices.splice(idx, 1);
-  } else if (choices.length < ts.chooseCount) {
+  } else if (choices.length < target || addingRequiredOr) {
     choices.push(skillId);
   } else {
     return character;
@@ -968,9 +992,9 @@ export function toggleClassTrainedSkill(character, skillId, classEntry) {
 export function classTrainedSkillsComplete(character, classEntry) {
   const parsed = parseClassEntry(classEntry);
   const ts = parsed.trainedSkills;
-  if (ts.kind !== 'choice' || ts.chooseCount <= 0) return true;
+  if (ts.kind !== 'choice' || trainedChoiceTarget(ts, character) <= 0) return true;
   const picked = character.selections?.classTrainedSkillChoices ?? [];
-  return picked.length >= ts.chooseCount;
+  return picked.length >= trainedChoiceTarget(ts, character) && orChoiceSatisfied(ts, picked);
 }
 
 /**
@@ -1014,10 +1038,14 @@ export function validateClassStep(character, classEntry) {
   }
 
   const ts = parsed.trainedSkills;
-  if (ts.kind === 'choice' && ts.chooseCount > 0) {
+  const target = trainedChoiceTarget(ts, character);
+  if (ts.kind === 'choice' && target > 0) {
     const picked = character.selections?.classTrainedSkillChoices ?? [];
-    if (picked.length < ts.chooseCount) {
-      errors.push(`Choose ${ts.chooseCount} trained class skill${ts.chooseCount === 1 ? '' : 's'}.`);
+    if (picked.length < target || !orChoiceSatisfied(ts, picked)) {
+      const orNote = ts.orSkills?.length
+        ? ` Include ${formatSkillLabel(ts.orSkills[0])} or ${formatSkillLabel(ts.orSkills[1] ?? '')}.`
+        : '';
+      errors.push(`Choose ${target} trained class skill${target === 1 ? '' : 's'}.${orNote}`);
     }
   }
 

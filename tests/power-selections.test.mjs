@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createCharacter } from '../src/character/model.js';
 import {
   getPowerSlotsForLevel,
+  getCharacterPowerSlots,
   setPowerForSlot,
   syncPowerIdsFromSelections,
   validatePowersStep,
@@ -94,5 +95,15 @@ describe('power-selections', () => {
     syncPowerIdsFromSelections(c);
     assert.deepEqual(c.selections.powerIds, ['power1']);
     assert.equal(countFilledPowerSlots(c), 1);
+  });
+
+  it('adds a human bonus at-will slot only when that option is chosen', () => {
+    const c = createCharacter({ identity: { level: 1 }, selections: { classId: 'class5' } });
+    assert.equal(getCharacterPowerSlots(c).some((s) => s.id === 'power-atwill-human'), false);
+    c.selections.raceExtraAtWill = true;
+    const slots = getCharacterPowerSlots(c);
+    assert.equal(slots.filter((s) => s.powerType === 'At-Will').length, 3);
+    setPowerForSlot(c, 'power-atwill-human', 'power9');
+    assert.equal(c.selections.powerSelections['power-atwill-human'], 'power9');
   });
 });

@@ -272,3 +272,17 @@ test('parseBuildSuggestedFeatNames reads suggested feat per build', () => {
   assert.equal(byBuild['protecting-paladin'], 'Healing Hands');
   assert.equal(byBuild['virtuous-paladin'], 'Virtuous Recovery');
 });
+
+test('parseClassEntry treats Dungeoneering or Nature as one trained skill', () => {
+  const parsed = parseClassEntry({
+    id: 'class5',
+    listing_fields: { Name: 'Ranger' },
+    body_html:
+      '<blockquote><b>Trained Skills</b>: Dungeoneering or Nature (your choice). From the class skills list below, choose 4 more trained skills at 1st level.<br>' +
+      '<i>Class Skills</i>: Acrobatics (Dex), Athletics (Str), Dungeoneering (Wis), Endurance (Con), Heal (Wis), Nature (Wis), Perception (Wis), Stealth (Dex).</blockquote>'
+  });
+  assert.equal(parsed.trainedSkills.kind, 'choice');
+  assert.equal(parsed.trainedSkills.chooseCount, 4);
+  assert.deepEqual(parsed.trainedSkills.fixedSkills, []);
+  assert.deepEqual(parsed.trainedSkills.orSkills, ['dungeoneering', 'nature']);
+});

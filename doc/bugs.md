@@ -2,7 +2,7 @@
 
 Track open issues, workarounds, and deferred work. Move items to **Fixed** when resolved.
 
-**Last updated:** 2026-11-23 (B-051 sample compendium on the live editor)
+**Last updated:** 2026-12-14 (human racial grants; second reference character gaps)
 
 ## Open
 
@@ -17,11 +17,14 @@ Track open issues, workarounds, and deferred work. Move items to **Fixed** when 
 | B-006 | Low | GM party uses polling (~4 s) | No SSE/WebSocket yet; see [roadmap.md](roadmap.md) |
 | B-007 | Low | No API DELETE for player campaign characters | GM can remove encounter actors; not party PCs |
 | B-008 | Low | Lost GM invite URL | GM-created campaigns persist tokens in `gm-campaign-registry.js` (localStorage). Switch active campaign, import recovery, and regenerate invite still open |
+| B-052 | Low | Human bonus feat has no feat slot | The Human entry grants a bonus feat at 1st level. Feat validation requires every slot to be filled, and the second reference sheet names no feats. A required empty slot would block the wizard, so the bonus feat is not added. Leave the level 1, 2, and 4 feat slots empty until a feat is named. |
+| B-053 | Low | Optional theme attacks are not stored | Theme text grants a power only from a "you gain the … power" sentence. Iron Wolf Warrior grants Iron Wolf Charge that way. Wolf's Rend is printed on the theme and is not a ranger power, so it stays in the description. Do not add a theme-attack picker for it. |
 
 ## Fixed
 
 | ID | Fixed | Summary |
 |----|-------|---------|
+| B-054 | 2026-12-14 | Human traits the generator should already store were dropped. Heroic Effort had no race choice, so it could not be saved. Bonus Skill did not raise the trained-skill count, and a class line such as "Dungeoneering or Nature" was ignored, so a ranger could train only four skills. The +1 racial bonus to Fortitude, Reflex, and Will never reached defense Misc. Humans now choose Heroic Effort (`power13213`) or a bonus at-will slot. Bonus Skill adds one class skill. The or-pair counts as one required skill. The defense bonus is written once into Misc. The human bonus feat is still open (B-052). Files: `metadata/race-build-options.json`, `src/character/race-parse.js`, `src/character/race-selections.js`, `src/character/class-parse.js`, `src/character/class-selections.js`, `src/character/power-selections.js`. |
 | B-051 | 2026-11-23 | The live character generator stayed on sample data, so an existing character such as El Tonnaz Marines showed ability choices but no race description, class features, bonuses, height, or weight. The Class box looked empty even though Warlord was still saved. The database file was present (`/api/health` reported sqlite, and a full download started with `SQLite format 3`). Detection asked for the first 16 bytes. The proxy answered that range with `content-encoding: zstd`, and the browser decoded those 16 bytes to an empty buffer, so the editor used the sample catalog (Fighter, Cleric, Wizard, and one theme). Detection now treats an octet-stream HEAD, or a compressed range with an empty body, as the database. Files: `src/data/sqlite-probe.js`, `src/data/compendium.js`. |
 | B-050 | 2026-11-10 | Athletics ignored the armor check penalty, so chainmail showed a dash in that row and the total left out the −1. Acrobatics, Endurance, Stealth, and Thievery already included it. Athletics now uses the same penalty. Files: `src/formulas.js`. |
 | B-049 | 2026-11-10 | The printable sheet left Fortitude and Reflex ability at 0, so Strength +5 and Intelligence +3 were missing from those totals. The editor already showed them. The sheet now uses the higher ability modifier, and heavy armor still leaves AC ability at 0. A light shield's +1 and a heavy shield's +2 also add to Reflex. Files: `src/character/sheet-bridge.js`, `src/character/equipment-stats.js`. |
