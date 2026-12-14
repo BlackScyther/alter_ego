@@ -62,6 +62,25 @@ export function getPowerSlotsForLevel(characterLevel) {
   return POWER_GAIN_SLOTS.filter((s) => s.slotLevel <= lvl);
 }
 
+const HUMAN_BONUS_AT_WILL_SLOT = {
+  id: 'power-atwill-human',
+  slotLevel: 1,
+  powerType: 'At-Will',
+  label: 'Human bonus at-will'
+};
+
+/**
+ * Level slots plus a human bonus at-will when that race option is chosen.
+ * Recommended class powers stay on the level list and do not fill this slot.
+ * @param {import('./model.js').Character} character
+ * @returns {PowerSlot[]}
+ */
+export function getCharacterPowerSlots(character) {
+  const slots = getPowerSlotsForLevel(character?.identity?.level ?? 1);
+  if (character?.selections?.raceExtraAtWill) return [...slots, HUMAN_BONUS_AT_WILL_SLOT];
+  return slots;
+}
+
 /**
  * @param {PowerSlot[]} slots
  * @returns {Record<PowerType, PowerSlot[]>}
@@ -105,7 +124,7 @@ export function migratePowerIdsToSelections(character) {
   const ids = character.selections.powerIds ?? [];
   if (hasAny || !ids.length) return character;
 
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   slots.forEach((slot, i) => {
     const id = ids[i];
     if (id) sel[slot.id] = id;
@@ -119,7 +138,7 @@ export function migratePowerIdsToSelections(character) {
 export function syncPowerIdsFromSelections(character) {
   ensurePowerSelectionsShape(character);
   migratePowerIdsToSelections(character);
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   const map = character.selections.powerSelections ?? {};
   character.selections.powerIds = slots.map((s) => map[s.id]).filter(Boolean);
   return character;
@@ -132,7 +151,7 @@ export function syncPowerIdsFromSelections(character) {
 export function syncPowerNotesFromSelections(character, nameById = {}) {
   ensurePowerSelectionsShape(character);
   character.notes = character.notes ?? {};
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   const map = character.selections.powerSelections ?? {};
   const lines = slots
     .map((slot) => {
@@ -151,7 +170,7 @@ export function syncPowerNotesFromSelections(character, nameById = {}) {
  */
 export function prunePowerSelections(character) {
   ensurePowerSelectionsShape(character);
-  const valid = new Set(getPowerSlotsForLevel(character.identity?.level ?? 1).map((s) => s.id));
+  const valid = new Set(getCharacterPowerSlots(character).map((s) => s.id));
   const map = character.selections.powerSelections ?? {};
   for (const key of Object.keys(map)) {
     if (!valid.has(key)) delete map[key];
@@ -167,7 +186,7 @@ export function prunePowerSelections(character) {
  */
 export function setPowerForSlot(character, slotId, powerId) {
   ensurePowerSelectionsShape(character);
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   if (!slots.some((s) => s.id === slotId)) return character;
 
   if (powerId) {
@@ -183,7 +202,7 @@ export function setPowerForSlot(character, slotId, powerId) {
  * @param {import('./model.js').Character} character
  */
 export function countFilledPowerSlots(character) {
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   const map = character.selections.powerSelections ?? {};
   return slots.filter((s) => map[s.id]).length;
 }
@@ -202,7 +221,7 @@ export function validatePowersStep(character) {
     return errors;
   }
 
-  const slots = getPowerSlotsForLevel(character.identity?.level ?? 1);
+  const slots = getCharacterPowerSlots(character);
   if (!slots.length) return errors;
 
   const map = character.selections.powerSelections ?? {};

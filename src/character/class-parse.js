@@ -291,6 +291,16 @@ function parseSkillList(text) {
     .filter((id) => SKILLS.some((s) => s.id === id));
 }
 
+/** "Dungeoneering or Nature" is one required trained skill, not two fixed skills. */
+function parseOrSkillPair(text) {
+  const match = String(text ?? '').match(/\b([A-Za-z]+)\s+or\s+([A-Za-z]+)\b/);
+  if (!match) return [];
+  const ids = [normalizeClassSkillId(match[1]), normalizeClassSkillId(match[2])];
+  if (ids[0] === ids[1]) return [];
+  if (!ids.every((id) => SKILLS.some((skill) => skill.id === id))) return [];
+  return ids;
+}
+
 /**
  * @param {string} trainedText
  * @param {string} classSkillsText
@@ -306,13 +316,15 @@ function parseTrainedSkills(trainedText, classSkillsText) {
 
   const fixedPrefix = text.split(/from the class skills/i)[0] ?? text;
   const fixedSkills = parseSkillList(fixedPrefix);
+  const orSkills = parseOrSkillPair(fixedPrefix);
 
-  if (chooseCount > 0) {
+  if (chooseCount > 0 || orSkills.length) {
     return {
       kind: /** @type {ClassTrainedSkillKind} */ ('choice'),
       fixedSkills,
       classSkills: classSkills.length ? classSkills : fixedSkills,
-      chooseCount
+      chooseCount,
+      orSkills
     };
   }
 
@@ -322,7 +334,8 @@ function parseTrainedSkills(trainedText, classSkillsText) {
       kind: /** @type {ClassTrainedSkillKind} */ ('fixed'),
       fixedSkills: allFromList,
       classSkills: classSkills.length ? classSkills : allFromList,
-      chooseCount: 0
+      chooseCount: 0,
+      orSkills: []
     };
   }
 
@@ -330,7 +343,8 @@ function parseTrainedSkills(trainedText, classSkillsText) {
     kind: /** @type {ClassTrainedSkillKind} */ ('none'),
     fixedSkills: [],
     classSkills,
-    chooseCount: 0
+    chooseCount: 0,
+    orSkills: []
   };
 }
 
@@ -454,7 +468,7 @@ function emptyParsedClass() {
     surgesBase: null,
     baseSpeed: null,
     defenseBonuses: { ac: 0, fort: 0, ref: 0, will: 0 },
-    trainedSkills: { kind: 'none', fixedSkills: [], classSkills: [], chooseCount: 0 },
+    trainedSkills: { kind: 'none', fixedSkills: [], classSkills: [], chooseCount: 0, orSkills: [] },
     buildOptions: [],
     features: [],
     mechanicalHtml: '',

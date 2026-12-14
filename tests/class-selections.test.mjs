@@ -299,3 +299,27 @@ test('a class that describes Ritual Casting grants the Ritual Caster feat', () =
   const again = collectClassGrantIds(character, linked);
   assert.equal(again.classFeatIds.filter((id) => id === 'feat159').length, 1);
 });
+
+const rangerEntry = {
+  id: 'class5',
+  listing_fields: { Name: 'Ranger' },
+  body_html:
+    '<blockquote><b>Trained Skills</b>: Dungeoneering or Nature (your choice). From the class skills list below, choose 4 more trained skills at 1st level.<br>' +
+    '<i>Class Skills</i>: Acrobatics (Dex), Athletics (Str), Dungeoneering (Wis), Endurance (Con), Heal (Wis), Nature (Wis), Perception (Wis), Stealth (Dex).</blockquote>'
+};
+
+test('a human ranger must train six class skills, including Dungeoneering or Nature', () => {
+  const character = createCharacter();
+  character.selections.classId = 'class5';
+  character.selections.raceExtraTrainedSkills = 1;
+  const skills = ['acrobatics', 'athletics', 'endurance', 'perception', 'stealth'];
+  for (const id of skills) toggleClassTrainedSkill(character, id, rangerEntry);
+  assert.equal(getClassTrainedSkillCheckboxState(character, rangerEntry, 'dungeoneering').editable, true);
+  let errors = validateClassStep(character, rangerEntry);
+  assert.ok(errors.some((e) => /Dungeoneering or Nature/.test(e)));
+
+  toggleClassTrainedSkill(character, 'dungeoneering', rangerEntry);
+  errors = validateClassStep(character, rangerEntry);
+  assert.equal(errors.length, 0);
+  assert.equal(character.selections.classTrainedSkillChoices.length, 6);
+});

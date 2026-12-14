@@ -52,6 +52,20 @@
           ]
         }
       ]
+    },
+    "race7": {
+      "decisions": [
+        {
+          "id": "human-power",
+          "label": "Human power",
+          "prompt": "Choose your human power.",
+          "previewTerms": ["Heroic Effort", "Bonus At-Will Power"],
+          "options": [
+            { "id": "heroic-effort", "label": "Heroic Effort", "powerId": "power13213", "sourceBook": "HotFL, HotFK" },
+            { "id": "bonus-at-will", "label": "Bonus at-will power", "sourceBook": "PHB, HotFL, HotFK" }
+          ]
+        }
+      ]
     }
   },
   "byRaceName": {
@@ -65,6 +79,20 @@
           "options": [
             { "id": "dragon-breath", "label": "Dragon Breath", "powerId": "power1448", "sourceBook": "PHB, HotFK" },
             { "id": "dragonfear", "label": "Dragonfear", "powerId": "power12577", "sourceBook": "Dra388" }
+          ]
+        }
+      ]
+    },
+    "Human": {
+      "decisions": [
+        {
+          "id": "human-power",
+          "label": "Human power",
+          "prompt": "Choose your human power.",
+          "previewTerms": ["Heroic Effort", "Bonus At-Will Power"],
+          "options": [
+            { "id": "heroic-effort", "label": "Heroic Effort", "powerId": "power13213", "sourceBook": "HotFL, HotFK" },
+            { "id": "bonus-at-will", "label": "Bonus at-will power", "sourceBook": "PHB, HotFL, HotFK" }
           ]
         }
       ]

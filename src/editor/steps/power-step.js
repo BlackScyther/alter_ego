@@ -1,5 +1,5 @@
 import {
-  getPowerSlotsForLevel,
+  getCharacterPowerSlots,
   groupPowerSlotsByType,
   setPowerForSlot,
   countFilledPowerSlots,
@@ -76,8 +76,7 @@ export async function renderPowerStep(panel, ctx) {
     return;
   }
 
-  const level = character.identity?.level ?? 1;
-  const slots = getPowerSlotsForLevel(level);
+  const slots = getCharacterPowerSlots(character);
   const grouped = groupPowerSlotsByType(slots);
   const filled = countFilledPowerSlots(character);
   const sourceBooks = await compendium.distinctSourceBooks('power');

@@ -731,6 +731,60 @@ function stripPowerBlocks(html) {
   );
 }
 
+const RACE_DEFENSE_KEYS = {
+  fortitude: 'fort',
+  fort: 'fort',
+  reflex: 'ref',
+  ref: 'ref',
+  will: 'will',
+  ac: 'ac',
+  'armor class': 'ac'
+};
+
+/**
+ * Racial defense bonuses printed as a bold label, such as Human Defense Bonuses.
+ * Italic manifestation lines are ignored. Embedded power cards are stripped first.
+ * @param {string} html
+ * @returns {{ ac: number, fort: number, ref: number, will: number }}
+ */
+export function parseRaceDefenseBonuses(html) {
+  const bonuses = { ac: 0, fort: 0, ref: 0, will: 0 };
+  const stripped = stripPowerBlocks(html);
+  const { mechanicalChunks } = splitRaceHtmlSections(stripped);
+  const labelRe = /<b>\s*([^<:]{2,80}?)\s*:?\s*<\/b>\s*:?\s*([^<]{0,500})/gi;
+  const bonusRe = /\+\s*(\d+)\s+racial bonus to\s+([^.]+)/gi;
+  for (const chunk of mechanicalChunks) {
+    labelRe.lastIndex = 0;
+    let label;
+    while ((label = labelRe.exec(chunk)) !== null) {
+      const value = stripHtml(label[2]);
+      bonusRe.lastIndex = 0;
+      let bonus;
+      while ((bonus = bonusRe.exec(value)) !== null) {
+        const amount = Number(bonus[1]) || 0;
+        const targets = bonus[2].split(/,|\band\b/i);
+        for (const raw of targets) {
+          const word = raw.trim().toLowerCase().replace(/\s+defenses?$/, '');
+          const key = RACE_DEFENSE_KEYS[word];
+          if (key) bonuses[key] += amount;
+        }
+      }
+    }
+  }
+  return bonuses;
+}
+
+/**
+ * Human Bonus Skill: one extra trained skill from the class list.
+ * @param {string} html
+ */
+export function raceGrantsExtraTrainedSkill(html) {
+  const stripped = stripPowerBlocks(html);
+  const { mechanicalChunks } = splitRaceHtmlSections(stripped);
+  const text = stripHtml(mechanicalChunks.join(' '));
+  return /you gain training in one additional skill/i.test(text);
+}
+
 function truncateFlavor(text, max = 80) {
   const t = String(text ?? '').trim();
   if (t.length <= max) return t;

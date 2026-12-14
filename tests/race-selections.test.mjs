@@ -333,3 +333,42 @@ test('race notes use the short manifestation line', () => {
   );
   assert.doesNotMatch(character.notes.raceFeatures, /Choose one manifestation/);
 });
+
+const humanEntry = {
+  id: 'race7',
+  listing_fields: { Name: 'Human' },
+  body_html:
+    '<blockquote><b>Bonus Skill</b>: You gain training in one additional skill from your class skills list.<br>' +
+    '<b>Human Defense Bonuses</b>: You gain a +1 racial bonus to Fortitude, Reflex, and Will.<br>' +
+    '<b>Human Power Selection</b>: Choose an option for your human character.<br>' +
+    '<i>Heroic Effort</i>: You have the heroic effort power.</blockquote>' +
+    '<h1 class=encounterpower>Heroic Effort</h1><p class=flavor><b>Effect</b>: You gain a +4 racial bonus to the attack roll.</p>'
+};
+
+test('human defense bonuses fill Fortitude, Reflex, and Will misc once', () => {
+  const character = createCharacter();
+  character.selections.raceId = 'race7';
+  applyRaceTraitsToSheet(character, humanEntry, null);
+  assert.equal(character.sheet.defenses.fort.misc, 1);
+  assert.equal(character.sheet.defenses.ref.misc, 1);
+  assert.equal(character.sheet.defenses.will.misc, 1);
+  assert.equal(character.sheet.defenses.ac.misc, 0);
+  assert.equal(character.selections.raceExtraTrainedSkills, 1);
+  applyRaceTraitsToSheet(character, humanEntry, null);
+  assert.equal(character.sheet.defenses.fort.misc, 1);
+});
+
+test('Heroic Effort is granted only after that human choice', () => {
+  const character = createCharacter();
+  character.selections.raceId = 'race7';
+  let grants = collectRaceGrantIds(character, humanEntry, null);
+  assert.equal(grants.racePowerIds.includes('power13213'), false);
+  setRaceBuildChoice(character, 'human-power', 'heroic-effort', humanEntry, null);
+  grants = collectRaceGrantIds(character, humanEntry, null);
+  assert.ok(grants.racePowerIds.includes('power13213'));
+  assert.equal(character.selections.raceExtraAtWill, false);
+  setRaceBuildChoice(character, 'human-power', 'bonus-at-will', humanEntry, null);
+  grants = collectRaceGrantIds(character, humanEntry, null);
+  assert.equal(grants.racePowerIds.includes('power13213'), false);
+  assert.equal(character.selections.raceExtraAtWill, true);
+});

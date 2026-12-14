@@ -19,7 +19,9 @@ import {
   formatRaceSensesText,
   formatGenasiManifestationNote,
   genasiManifestationSheetExtras,
-  resolveReplacedBaseItems
+  resolveReplacedBaseItems,
+  parseRaceDefenseBonuses,
+  raceGrantsExtraTrainedSkill
 } from './race-parse.js';
 import {
   parseRaceBonusDecisions,
@@ -183,12 +185,36 @@ export function applyRaceTraitsToSheet(character, baseEntry, variantEntry) {
     sheet.speed.base = traits.speedSquares;
   }
 
+  const defenseBonuses = mergeRaceDefenseBonuses(
+    parseRaceDefenseBonuses(baseEntry?.body_html ?? ''),
+    variantEntry && variantEntry.id !== baseEntry?.id
+      ? parseRaceDefenseBonuses(variantEntry.body_html ?? '')
+      : null
+  );
+  applyRaceDefenseMisc(sheet, defenseBonuses, prev.defenseBonuses);
+
+  const { baseId } = resolveRacePair(character.selections?.raceId);
+  const decisions = getRaceBuildDecisions(
+    baseId ?? character.selections?.raceId,
+    baseEntry?.listing_fields?.Name
+  );
+  const hasHumanPower = decisions.some((d) => d.id === 'human-power');
+  character.selections = character.selections ?? {};
+  character.selections.raceExtraTrainedSkills =
+    raceGrantsExtraTrainedSkill(baseEntry?.body_html) ||
+    (variantEntry && variantEntry.id !== baseEntry?.id && raceGrantsExtraTrainedSkill(variantEntry.body_html))
+      ? 1
+      : 0;
+  character.selections.raceExtraAtWill =
+    hasHumanPower && character.selections.raceBuildChoices?.['human-power'] === 'bonus-at-will';
+
   sheet.derived.race = {
     languages: newLanguages,
     resistances: newResist,
     senses: newSenses,
     saveMods: newSaves,
-    speedBase: traits.speedSquares ?? prev.speedBase ?? null
+    speedBase: traits.speedSquares ?? prev.speedBase ?? null,
+    defenseBonuses
   };
   return character;
 }
@@ -203,8 +229,47 @@ export function clearRaceTraitsFromSheet(character) {
   sheet.extraFields['special-senses'] = recomposeManaged(sheet.extraFields['special-senses'], prev.senses, '');
   sheet.extraFields['save-mods'] = recomposeManaged(sheet.extraFields['save-mods'], prev.saveMods ?? '', '');
   if (prev.speedBase != null) sheet.speed.base = 6;
-  sheet.derived.race = { languages: '', resistances: '', senses: '', saveMods: '', speedBase: null };
+  applyRaceDefenseMisc(sheet, { ac: 0, fort: 0, ref: 0, will: 0 }, prev.defenseBonuses);
+  character.selections = character.selections ?? {};
+  character.selections.raceExtraTrainedSkills = 0;
+  character.selections.raceExtraAtWill = false;
+  sheet.derived.race = {
+    languages: '',
+    resistances: '',
+    senses: '',
+    saveMods: '',
+    speedBase: null,
+    defenseBonuses: { ac: 0, fort: 0, ref: 0, will: 0 }
+  };
   return character;
+}
+
+const DEFENSE_BOX_KEYS = ['ac', 'fort', 'ref', 'will'];
+
+function mergeRaceDefenseBonuses(baseBonuses, variantBonuses) {
+  const out = { ac: 0, fort: 0, ref: 0, will: 0 };
+  for (const key of DEFENSE_BOX_KEYS) {
+    out[key] = Math.max(Number(baseBonuses?.[key]) || 0, Number(variantBonuses?.[key]) || 0);
+  }
+  return out;
+}
+
+function applyRaceDefenseMisc(sheet, bonuses, prevBonuses) {
+  sheet.defenses = sheet.defenses ?? {};
+  for (const key of DEFENSE_BOX_KEYS) {
+    const existing = sheet.defenses[key] ?? {};
+    const prev = Number(prevBonuses?.[key]) || 0;
+    const next = Number(bonuses?.[key]) || 0;
+    sheet.defenses[key] = {
+      abil: 0,
+      class: 0,
+      feat: 0,
+      enh: 0,
+      misc: 0,
+      ...existing,
+      misc: (Number(existing.misc) || 0) - prev + next
+    };
+  }
 }
 
 export function resetRaceDerivedSelections(character) {
